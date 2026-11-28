@@ -74,6 +74,7 @@ void desenhar_progresso_receitas(SistemaQuimico* sq, ALLEGRO_FONT* fonte, int x,
 bool selecionar_arma(SistemaQuimico* sq, TipoArma arma);
 void atualizar_aparencia_arma(SistemaQuimico* sq);
 
+int limite_compras_item(int id);
 void init_itens_lab(ItemLab* item);
 void desenhar_itens_lab(SistemaQuimico* sq, ItemLab* item, ALLEGRO_FONT* fonte);
 int verificar_colisao_loja(Player* player, int* item_posX, int* item_posY, int tamanho_caixa);
