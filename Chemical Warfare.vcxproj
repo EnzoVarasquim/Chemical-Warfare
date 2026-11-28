@@ -180,7 +180,6 @@
   </ItemGroup>
   <ItemGroup>
     <Font Include="..\..\..\..\Downloads\font.ttf" />
-    <Font Include="arial.ttf" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
