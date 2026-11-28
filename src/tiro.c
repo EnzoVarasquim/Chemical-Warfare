@@ -137,12 +137,6 @@ void disparar_tiro(Mouse* mouse, Player* player, Tiro tiros[], TipoArma arma, Si
             t->cor_b = sq->cor_b;
             t->size = sq->tamanho_ativo;
 
-            if (t->formato == FORMATO_CIRCULO) {
-                t->cor_r = 160;
-                t->cor_g = 32;
-                t->cor_b = 240;
-            }
-
             if (t->formato == FORMATO_QUADRADO) {
                 t->size *= 0.5f;
             }
@@ -154,6 +148,13 @@ void disparar_tiro(Mouse* mouse, Player* player, Tiro tiros[], TipoArma arma, Si
             if (t->size <= 0) {
                 t->size = 2;
             }
+        }
+        // tiro padrão fraco (as 3 armas já desbloqueadas): cinza e menor
+        else if (sq->acida_desbloqueada && sq->basica_desbloqueada && sq->metalica_desbloqueada) {
+            t->cor_r = 110;
+            t->cor_g = 110;
+            t->cor_b = 110;
+            t->size = 1.5f;
         }
 
         t->ativo = true;
