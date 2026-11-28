@@ -219,7 +219,7 @@ void desenhar_ataque_boss(AtaqueBoss* ataque, Inimigo* boss)
     if (!boss->vivo || boss->tipo != TIPO_BOSS) return;
 
     // cor dos projeteis
-    ALLEGRO_COLOR cor = al_map_rgb(80, 190, 255);
+    ALLEGRO_COLOR cor = al_map_rgb(230, 225, 10);
 
     for (int i = 0; i < MAX_TIROS_BOSS; i++) {
         if (!ataque->tiros[i].ativo)
