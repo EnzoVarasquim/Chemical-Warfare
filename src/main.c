@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
+#include <allegro5/allegro_image.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
 #include <allegro5/keyboard.h>
@@ -28,6 +29,7 @@ int main()
     al_install_keyboard();
     al_install_mouse();
     al_init_primitives_addon();
+    al_init_image_addon();
     al_init_font_addon();
     al_init_ttf_addon();
 
@@ -141,6 +143,9 @@ int main()
     if (!al_install_audio()) return 1;
     if (!al_init_acodec_addon()) return 1;
     if (!al_reserve_samples(16)) return 1;
+    if (!carregar_sprites_inimigos()) {
+        printf("Aviso: nao achou assets/sprites/slime.png. Pasta atual: %s\n", al_get_current_directory());
+    }
 
     ALLEGRO_SAMPLE* som_tiro = al_load_sample("assets/sounds/som_tiro_lase.ogg");
 
@@ -473,6 +478,11 @@ int main()
                 sq.mensagem_arma_bloqueada = false;
             }
 
+            // Anima todos os inimigos (inclusive os que estão morrendo)
+            for (int i = 0; i < total_inimigos; i++) {
+                atualizar_animacao_inimigo(&qtd_inimigos[i]);
+            }
+
             if (!wave.vitoria) {
                 atualizar_player(&player, keyboard);
                 colisao_tela(&player, width, height);
@@ -627,8 +637,9 @@ int main()
                     desenhar_tiros(tiros_atirador);
 
                     for (int i = 0; i < total_inimigos; i++) {
+                        desenhar_inimigo(qtd_inimigos[i]);
+
                         if (qtd_inimigos[i].vivo) {
-                            desenhar_inimigo(qtd_inimigos[i]);
                             al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), qtd_inimigos[i].x - 3, qtd_inimigos[i].y - 15, ALLEGRO_ALIGN_LEFT, "%d HP", qtd_inimigos[i].vida);
                         }
                     }
@@ -658,12 +669,12 @@ int main()
                         break;
 
                     case ARMA_BASICA:
-                        cor_preview = al_map_rgba(80, 180, 255, 35);
+                        cor_preview = al_map_rgba(235, 70, 240, 35);
                         al_draw_filled_rectangle(138, 486, 166, 514, cor_preview);
                         break;
 
                     case ARMA_METALICA:
-                        cor_preview = al_map_rgba(180, 70, 255, 35);
+                        cor_preview = al_map_rgba(65, 65, 75, 35);
                         al_draw_filled_circle(207, 500, 11, cor_preview);
                         break;
                     }
@@ -815,6 +826,7 @@ int main()
     }
 
     free(qtd_inimigos);
+    destruir_sprites_inimigos();
 
     // desliga os eventos e desinstala as bibliotecas quando fecha a tela
     al_destroy_sample(som_tiro);
