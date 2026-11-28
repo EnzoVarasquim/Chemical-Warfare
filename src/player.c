@@ -2,7 +2,7 @@
 #include "player.h"
 
 Player init_player(int width, int height) {
-    Player player = { (int)(width / 1.625), height / 2, 20, 5, 10, true, 0.0f, 1, 0, 1 };
+    Player player = { (int)(width / 1.625), height / 2, 20, 5, 10, true, 0.0f, 1.0f, 0, 1 };
     return player;
 }
 
@@ -73,6 +73,15 @@ void tomar_dano(Player* player, int dano) {
             player->vida = 0;
             player->vivo = false;
         }
+    }
+}
+
+// aumenta o dano das armas químicas (máximo 3.0)
+void melhorar_dano(Player* player, float valor) {
+    player->dano += valor;
+
+    if (player->dano > 3.0f) {
+        player->dano = 3.0f;
     }
 }
 

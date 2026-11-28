@@ -11,7 +11,7 @@ typedef struct {
     int vida;
     bool vivo;
     float tempo_ultimo_dano;
-    int dano;
+    float dano;
     int score;
     int combo;
 } Player;
@@ -28,6 +28,7 @@ void desenhar_player(Player player);
 void atualizar_player(Player *player, Keyboard keyboard);
 void tomar_dano(Player* player, int dano); 
 void colisao_tela(Player *player, int width, int height);
+void melhorar_dano(Player* player, float valor);
 
 Keyboard init_keyboard(void);
 
