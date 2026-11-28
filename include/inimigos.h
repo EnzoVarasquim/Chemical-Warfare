@@ -28,7 +28,7 @@ typedef struct {
     int y;
     int size;
     int vel;
-    int vida;
+    float vida;
     bool vivo;
     bool coletado;
     TipoInimigo tipo;
@@ -39,17 +39,18 @@ typedef struct {
     EstadoAnimacao animacao;
 } Inimigo;
 
+bool carregar_sprites_inimigos(void);
+void destruir_sprites_inimigos(void);
+void atualizar_animacao_inimigo(Inimigo* inimigo);
+
 Inimigo init_inimigo(int x, int y, TipoInimigo tipo);
 void desenhar_inimigo(Inimigo inimigo);
+float dano_base_arma(Player* player, SistemaQuimico* sq);
 void colisao_tiro(Inimigo* inimigo, Tiro tiros[], SistemaQuimico* sq, Player* player);
 void seguir_player(Inimigo* inimigo, Player* player);
 void colisao_inimigos(Inimigo* inimigo1, Inimigo* inimigo2);
 void colisao_player(Inimigo* inimigo, Player* player);
 void colisao_tela_inimigo(Inimigo* inimigo, int width, int height);
-
-bool carregar_sprites_inimigos(void);
-void destruir_sprites_inimigos(void);
-void atualizar_animacao_inimigo(Inimigo* inimigo);
 
 void atualizar_moedas(Inimigo inimigos[], int total, Player* player, SistemaQuimico* sq);
 void desenhar_moedas_mortos(Inimigo inimigos[], int total, ALLEGRO_FONT* fonte);

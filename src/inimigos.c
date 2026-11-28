@@ -74,6 +74,8 @@ static void iniciar_animacao(Inimigo* inimigo, EstadoAnimacao nova) {
 }
 
 void atualizar_animacao_inimigo(Inimigo* inimigo) {
+    // proteção: só anima move, hit e morte
+    if (inimigo->animacao < ANIM_MOVE || inimigo->animacao > ANIM_MORTE) return;
     // morto: só anima enquanto a animação de morte estiver rodando
     if (!inimigo->vivo && inimigo->animacao != ANIM_MORTE) return;
 
@@ -99,36 +101,37 @@ void atualizar_animacao_inimigo(Inimigo* inimigo) {
 }
 
 Inimigo init_inimigo(int x, int y, TipoInimigo tipo) {
-    int tamanho = 20, velocidade = 2, vida = 5;
+    int tamanho = 20, velocidade = 2;
+    float vida = 5.0f;
     Elemento elemento = ELEM_NENHUM;
 
     if (tipo == TIPO_ACIDO) {
         tamanho = 24;
         velocidade = 3;
-        vida = 5;
+        vida = 5.0f;
         elemento = ELEM_H;
     }
     else if (tipo == TIPO_BASICO) {
         tamanho = 24;
         velocidade = 2;
-        vida = 7;
+        vida = 7.0f;
         elemento = ELEM_NA;
     }
     else if (tipo == TIPO_METALICO) {
         tamanho = 24;
         velocidade = 2;
-        vida = 10;
+        vida = 10.0f;
         elemento = ELEM_CL;
     }
     else if (tipo == TIPO_BOSS) {
         tamanho = 64;
         velocidade = 1;
-        vida = 150;
+        vida = 150.0f;
     }
     else if (tipo == TIPO_ATIRADOR) {
         tamanho = 24;
         velocidade = 0;
-        vida = 5;
+        vida = 5.0f;
 
         // O (50%), S (25%), C (25%)
         int sorteio = rand() % 4;
@@ -140,6 +143,8 @@ Inimigo init_inimigo(int x, int y, TipoInimigo tipo) {
 }
 
 void desenhar_inimigo(Inimigo inimigo) {
+    // proteção: animação inválida ou terminada não desenha
+    if (inimigo.animacao < ANIM_MOVE || inimigo.animacao > ANIM_MORTE) return;
     // morto: só desenha durante a animação de morte (depois vira moeda)
     if (!inimigo.vivo && inimigo.animacao != ANIM_MORTE) return;
 
@@ -304,6 +309,21 @@ void colisao_player(Inimigo* inimigo, Player* player) {
     }
 }
 
+// Dano base da arma ativa, antes das vantagens químicas
+float dano_base_arma(Player* player, SistemaQuimico* sq) {
+    // armas químicas usam o dano melhorado (reações e loja)
+    if (sq->arma_ativa != TIRO_PADRAO) {
+        return player->dano;
+    }
+
+    // com as 3 armas desbloqueadas, o tiro padrão fica fraco
+    if (sq->acida_desbloqueada && sq->basica_desbloqueada && sq->metalica_desbloqueada) {
+        return 0.25f;
+    }
+
+    return 1.0f;
+}
+
 // Colisão do tiro com o inimigo
 void colisao_tiro(Inimigo* inimigo, Tiro tiros[], SistemaQuimico* sq, Player* player) {
     if (!inimigo->vivo) return;
@@ -317,23 +337,29 @@ void colisao_tiro(Inimigo* inimigo, Tiro tiros[], SistemaQuimico* sq, Player* pl
             {
                 tiros[i].ativo = false;
 
-                int dano_final = player->dano;
+                // multiplicador químico: 2.0 = super efetivo, 0.0 = imune
+                float mult = 1.0f;
 
                 if (sq->arma_ativa == ARMA_ACIDA) {
-                    if (inimigo->tipo == TIPO_METALICO) dano_final *= 2;
-                    if (inimigo->tipo == TIPO_ACIDO) dano_final = 0;
+                    if (inimigo->tipo == TIPO_METALICO) mult = 2.0f;
+                    if (inimigo->tipo == TIPO_ACIDO) mult = 0.0f;
                 }
                 if (sq->arma_ativa == ARMA_BASICA) {
-                    if (inimigo->tipo == TIPO_ACIDO) dano_final *= 2;
-                    if (inimigo->tipo == TIPO_BASICO) dano_final = 0;
+                    if (inimigo->tipo == TIPO_ACIDO) mult = 2.0f;
+                    if (inimigo->tipo == TIPO_BASICO) mult = 0.0f;
                 }
                 if (sq->arma_ativa == ARMA_METALICA) {
-                    if (inimigo->tipo == TIPO_BASICO) dano_final *= 2;
-                    if (inimigo->tipo == TIPO_ACIDO || inimigo->tipo == TIPO_METALICO) dano_final = 0;
+                    if (inimigo->tipo == TIPO_BASICO) mult = 2.0f;
+                    if (inimigo->tipo == TIPO_ACIDO || inimigo->tipo == TIPO_METALICO) mult = 0.0f;
+
+                    //fraqueza do Boss: ele é de raio, e o sal conduz a corrente
+                    if (inimigo->tipo == TIPO_BOSS) mult = 2.0f;
                 }
 
-                // Super efetivo: o dano ficou maior que o dano normal
-                if (dano_final > player->dano) {
+                float dano_final = dano_base_arma(player, sq) * mult;
+
+                // Super efetivo
+                if (mult >= 2.0f) {
                     player->score += 25;
                 }
 
@@ -352,7 +378,6 @@ void colisao_tiro(Inimigo* inimigo, Tiro tiros[], SistemaQuimico* sq, Player* pl
                     break;
                 }
                 else if (dano_final > 0 && inimigo->animacao != ANIM_HIT) {
-                    // levou dano e sobreviveu: toca o hit (sem reiniciar se já está tocando)
                     iniciar_animacao(inimigo, ANIM_HIT);
                 }
             }
