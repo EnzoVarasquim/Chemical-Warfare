@@ -19,10 +19,6 @@ void desenhar_background(int width, int height) {
     }
 }
 
-void desenhar_icones_quimica(int width, int height) {
-    al_draw_line(0, 330, width / 4.0f - 1, 330, al_map_rgb(50, 50, 50), 1);
-}
-
 void desenhar_barra_lateral(int width, int height) {
     al_draw_filled_rectangle(0, 0, width / 4.0f, height, al_map_rgb(10, 10, 10));
     al_draw_line(width / 4.0f - 1, 0, width / 4.0f - 1, height, al_map_rgb(50, 50, 50), 1);
@@ -31,7 +27,7 @@ void desenhar_barra_lateral(int width, int height) {
     al_draw_line(0, 115, width / 4.0f - 1, 115, al_map_rgb(50, 50, 50), 1);
     al_draw_line(0, 190, width / 4.0f - 1, 190, al_map_rgb(50, 50, 50), 1);
 
-    desenhar_icones_quimica(width, height);
+    al_draw_line(0, 330, width / 4.0f - 1, 330, al_map_rgb(50, 50, 50), 1);
 
     al_draw_line(0, 460, width / 4.0f - 1, 460, al_map_rgb(50, 50, 50), 1);
 }
@@ -157,7 +153,7 @@ void reset(Player* player, Inimigo qtd_inimigos[], int total_inimigos, Tiro tiro
     player->combo = 1;
 
     for (int i = 0; i < total_inimigos; i++) {
-        int tamanho_inimigo = 20;
+        int tamanho_inimigo = 40;
         int posX, posY;
         float distancia;
 

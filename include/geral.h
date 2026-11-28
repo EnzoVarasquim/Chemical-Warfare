@@ -17,7 +17,6 @@ typedef struct {
 } RegistroRanking;
 
 void desenhar_background(int width, int height);
-void desenhar_icones_quimica(int width, int height);
 void desenhar_barra_lateral(int width, int height);
 void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_sub, ALLEGRO_FONT* fonte_txt);
 
