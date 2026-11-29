@@ -22,7 +22,8 @@ void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGR
 
 void reset(Player* player, Inimigo qtd_inimigos[], int total_inimigos, Tiro tiros[], Wave* wave, int width, int height);
 
-void desenhar_popup(int width, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_dica, const char* titulo, const char* dica, ALLEGRO_COLOR cor);
+void desenhar_popup(int width, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_dica, const char* titulo, const char* equacao, const char* dica, ALLEGRO_COLOR cor);
+const char* dica_quimica(int indice);
 void desenhar_fim_de_jogo(int width, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_texto, bool venceu, const char* nome, int score);
 void desenhar_tela_nome(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_letra, ALLEGRO_FONT* fonte_texto, char nome[], int tamanho);
 void desenhar_ranking(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_texto, RegistroRanking ranking[], int total);
