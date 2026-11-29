@@ -43,7 +43,7 @@ void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGR
 
     al_draw_text(fonte_titulo, branco, width / 2.0f, 10, ALLEGRO_ALIGN_CENTER, "TUTORIAL");
     al_draw_line(20, 46, width - 20, 46, cinza, 1);
-    al_draw_line(width / 2.0f, 56, width / 2.0f, height - 40, cinza, 1);
+    al_draw_line(width / 2.0f, 56, width / 2.0f, 458, cinza, 1);
 
     // ---------- COLUNA ESQUERDA ----------
     // a) Controles
@@ -146,7 +146,28 @@ void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGR
     al_draw_text(fonte_txt, amarelo, dir, 426, ALLEGRO_ALIGN_LEFT, "Boss (raio): Metalica causa 2x (o sal conduz a corrente).");
     al_draw_text(fonte_txt, amarelo, dir, 442, ALLEGRO_ALIGN_LEFT, "Com as 3 armas, o Tiro Padrao so causa 0.25 de dano.");
 
-    al_draw_text(fonte_sub, amarelo, width / 2.0f, height - 30, ALLEGRO_ALIGN_CENTER, "Pressione ESC ou ENTER para voltar");
+    // e) Tabela periódica dos elementos do jogo
+    al_draw_text(fonte_sub, azul, esq, 462, ALLEGRO_ALIGN_LEFT, "ELEMENTOS DO JOGO");
+    al_draw_text(fonte_txt, cinza, esq + 190, 466, ALLEGRO_ALIGN_LEFT, "(cor da borda = inimigo que dropa o elemento)");
+
+    const char* simbolos[6] = { "H", "C", "O", "Na", "S", "Cl" };
+    const char* nomes[6] = { "Hidrogênio", "Carbono", "Oxigênio", "Sódio", "Enxofre", "Cloro" };
+    int numeros[6] = { 1, 6, 8, 11, 16, 17 };
+    ALLEGRO_COLOR cores_elem[6] = { cores[0], cores[3], cores[3], cores[1], cores[3], cores[2] };
+
+    for (int i = 0; i < 6; i++) {
+        int bx = 25 + i * 153;
+        int by = 484;
+
+        al_draw_filled_rectangle(bx, by, bx + 145, by + 24, al_map_rgb(20, 20, 20));
+        al_draw_rectangle(bx, by, bx + 145, by + 24, cores_elem[i], 2);
+
+        al_draw_textf(fonte_txt, amarelo, bx + 6, by + 6, ALLEGRO_ALIGN_LEFT, "%d", numeros[i]);
+        al_draw_text(fonte_sub, branco, bx + 26, by + 4, ALLEGRO_ALIGN_LEFT, simbolos[i]);
+        al_draw_text(fonte_txt, branco, bx + 62, by + 6, ALLEGRO_ALIGN_LEFT, nomes[i]);
+    }
+
+    al_draw_text(fonte_sub, amarelo, width / 2.0f, height - 24, ALLEGRO_ALIGN_CENTER, "Pressione ESC ou ENTER para voltar");
 }
 
 void reset(Player* player, Inimigo qtd_inimigos[], int total_inimigos, Tiro tiros[], Wave* wave, int width, int height) {
@@ -190,13 +211,45 @@ void reset(Player* player, Inimigo qtd_inimigos[], int total_inimigos, Tiro tiro
 }
 
 // Pop-up padrão (usado para arma desbloqueada e arma bloqueada)
-void desenhar_popup(int width, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_dica, const char* titulo, const char* dica, ALLEGRO_COLOR cor) {
+void desenhar_popup(int width, ALLEGRO_FONT* fonte_titulo, ALLEGRO_FONT* fonte_dica, const char* titulo, const char* equacao, const char* dica, ALLEGRO_COLOR cor) {
     float centro_x = width / 1.6f;
+    float altura = 50;
+    float y_dica = 150;
 
-    al_draw_filled_rectangle(centro_x - 190, 120, centro_x + 190, 170, al_map_rgb(0, 0, 0));
-    al_draw_rectangle(centro_x - 190, 120, centro_x + 190, 170, cor, 2);
+    // com equação, a caixa fica maior e a dica desce uma linha
+    if (equacao[0] != '\0') {
+        altura = 70;
+        y_dica = 168;
+    }
+
+    al_draw_filled_rectangle(centro_x - 190, 120, centro_x + 190, 120 + altura, al_map_rgb(0, 0, 0));
+    al_draw_rectangle(centro_x - 190, 120, centro_x + 190, 120 + altura, cor, 2);
     al_draw_text(fonte_titulo, cor, centro_x, 128, ALLEGRO_ALIGN_CENTER, titulo);
-    al_draw_text(fonte_dica, al_map_rgb(255, 255, 255), centro_x, 150, ALLEGRO_ALIGN_CENTER, dica);
+
+    if (equacao[0] != '\0') {
+        al_draw_text(fonte_dica, al_map_rgb(255, 235, 120), centro_x, 150, ALLEGRO_ALIGN_CENTER, equacao);
+    }
+
+    al_draw_text(fonte_dica, al_map_rgb(255, 255, 255), centro_x, y_dica, ALLEGRO_ALIGN_CENTER, dica);
+}
+
+// Frases curtas mostradas na pausa entre waves
+const char* dica_quimica(int indice) {
+    const char* dicas[TOTAL_DICAS] = {
+        "Ácidos têm pH menor que 7; bases, maior que 7.",
+        "Ácido + base reagem e formam sal + água (neutralização).",
+        "O sal de cozinha é o NaCl: sódio + cloro.",
+        "HCl é o ácido clorídrico, presente no suco gástrico.",
+        "NaOH (soda cáustica) é uma base forte.",
+        "A água é H2O: dois hidrogênios e um oxigênio.",
+        "CO2 é o gás carbônico que expiramos.",
+        "SO2 é um dos gases que causam a chuva ácida."
+    };
+
+    if (indice < 0 || indice >= TOTAL_DICAS) {
+        return dicas[0];
+    }
+    return dicas[indice];
 }
 
 // Tela de Game Over / Vitória

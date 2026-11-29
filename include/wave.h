@@ -7,6 +7,7 @@
 #include "reacoes.h"
 
 #define TEMPO_PAUSA_WAVE 3.0
+#define TOTAL_DICAS 8
 
 typedef struct {
     int atual;
@@ -19,6 +20,7 @@ typedef struct {
     int combates_vencidos;
     bool em_pausa;
     double tempo_inicio_pausa;
+    int dica_atual;
 } Wave;
 
 void init_wave(Wave* wave);
