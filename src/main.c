@@ -773,22 +773,26 @@ int main()
                         al_get_time() - sq.tempo_mensagem_desbloqueio < 3.0) {
 
                         const char* titulo_popup = "";
+                        const char* equacao_popup = "";
                         const char* dica_popup = "";
                         ALLEGRO_COLOR cor_popup = al_map_rgb(255, 255, 255);
 
                         switch (sq.arma_desbloqueada) {
                         case ARMA_ACIDA:
                             titulo_popup = "Arma Acida Desbloqueada - HCl";
+                            equacao_popup = "H + Cl -> HCl  (ácido)";
                             dica_popup = "Pressione 2 para equipar";
                             cor_popup = al_map_rgb(0, 255, 0);
                             break;
                         case ARMA_BASICA:
                             titulo_popup = "Arma Basica Desbloqueada - NaOH";
+                            equacao_popup = "Na + O + H -> NaOH  (base)";
                             dica_popup = "Pressione 3 para equipar";
                             cor_popup = al_map_rgb(255, 0, 255);
                             break;
                         case ARMA_METALICA:
                             titulo_popup = "Arma Metalica Desbloqueada - NaCl";
+                            equacao_popup = "Na + Cl -> NaCl  (sal)";
                             dica_popup = "Pressione 4 para equipar";
                             cor_popup = al_map_rgb(180, 185, 200);
                             break;
@@ -796,12 +800,11 @@ int main()
                             break;
                         }
 
-                        desenhar_popup(width, fonte_media_2, fonte_pequena, titulo_popup, dica_popup, cor_popup);
+                        desenhar_popup(width, fonte_media_2, fonte_pequena, titulo_popup, equacao_popup, dica_popup, cor_popup);
                     }
 
-                    // Pop-up de arma bloqueada (mesmo estilo, borda vermelha)
                     if (sq.mensagem_arma_bloqueada) {
-                        desenhar_popup(width, fonte_media_2, fonte_pequena, "Arma Bloqueada", "Complete a reacao quimica para desbloquear", al_map_rgb(255, 50, 50));
+                        desenhar_popup(width, fonte_media_2, fonte_pequena, "Arma Bloqueada", "", "Complete a reacao quimica para desbloquear", al_map_rgb(255, 50, 50));
                     }
 
                     //caixa do contador de wave
@@ -844,6 +847,13 @@ int main()
 
                         al_draw_text(fonte_grande, al_map_rgb(255, 235, 120), width / 1.6, 60, ALLEGRO_ALIGN_CENTER, "Recolha os elementos!");
                         al_draw_textf(fonte_media_1, al_map_rgb(255, 255, 255), width / 1.6, 90, ALLEGRO_ALIGN_CENTER, "Proxima wave em %d...", segundos);
+
+                        // caixa com a dica química sorteada (fica no rodapé da arena)
+                        float centro_dica = width / 1.6f;
+                        al_draw_filled_rectangle(centro_dica - 300, height - 80, centro_dica + 300, height - 30, al_map_rgb(0, 0, 0));
+                        al_draw_rectangle(centro_dica - 300, height - 80, centro_dica + 300, height - 30, al_map_rgb(0, 200, 255), 1);
+                        al_draw_text(fonte_pequena, al_map_rgb(0, 200, 255), centro_dica, height - 74, ALLEGRO_ALIGN_CENTER, "VOCÊ SABIA?");
+                        al_draw_text(fonte_media_2, al_map_rgb(255, 255, 255), centro_dica, height - 56, ALLEGRO_ALIGN_CENTER, dica_quimica(wave.dica_atual));
                     }
 
                     if (fim_de_jogo == true) {

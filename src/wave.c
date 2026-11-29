@@ -14,6 +14,7 @@ void init_wave(Wave* wave) {
     wave->combates_vencidos = 0;
     wave->em_pausa = false;
     wave->tempo_inicio_pausa = 0.0;
+    wave->dica_atual = 0;
 }
 
 void sistema_waves(Wave* wave, Inimigo** qtd_inimigos, int* total_inimigos, Player* player, SistemaQuimico* sq, int width, int height) {
@@ -49,6 +50,7 @@ void sistema_waves(Wave* wave, Inimigo** qtd_inimigos, int* total_inimigos, Play
             if (wave->em_pausa == false) {
                 wave->em_pausa = true;
                 wave->tempo_inicio_pausa = al_get_time();
+                wave->dica_atual = rand() % TOTAL_DICAS;
                 return;
             }
 
