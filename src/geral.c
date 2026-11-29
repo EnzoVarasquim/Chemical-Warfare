@@ -3,6 +3,7 @@
 #endif
 
 #include <stdio.h>
+#include <string.h>
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
 #include <math.h>
@@ -344,9 +345,27 @@ int calcular_score_final(Player* player, SistemaQuimico* sq) {
     return player->score + bonus_rp + bonus_vida;
 }
 
+// monta o caminho do ranking.txt em uma pasta onde o usuário pode gravar
+static void caminho_ranking(char* destino, int tamanho) {
+    al_set_org_name("ChemicalWarfare");
+    al_set_app_name("ChemicalWarfare");
+
+    ALLEGRO_PATH* pasta = al_get_standard_path(ALLEGRO_USER_DATA_PATH);
+    al_make_directory(al_path_cstr(pasta, ALLEGRO_NATIVE_PATH_SEP));
+    al_set_path_filename(pasta, "ranking.txt");
+
+    strncpy(destino, al_path_cstr(pasta, ALLEGRO_NATIVE_PATH_SEP), tamanho - 1);
+    destino[tamanho - 1] = '\0';
+
+    al_destroy_path(pasta);
+}
+
 // Adiciona uma linha "NOME SCORE" no final do ranking.txt
 void salvar_score(const char* nome, int score) {
-    FILE* arquivo = fopen("ranking.txt", "a");
+    // em salvar_score
+    char caminho[512] = { 0 };
+    caminho_ranking(caminho, 512);
+    FILE* arquivo = fopen(caminho, "a");
 
     if (arquivo == NULL) {
         return;
@@ -362,7 +381,10 @@ int carregar_ranking(RegistroRanking ranking[]) {
     char nome[4] = { 0 };
     int score = 0;
 
-    FILE* arquivo = fopen("ranking.txt", "r");
+    // em carregar_ranking
+    char caminho[512] = { 0 };
+    caminho_ranking(caminho, 512);
+    FILE* arquivo = fopen(caminho, "r");
 
     if (arquivo == NULL) {
         return 0;
