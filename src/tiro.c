@@ -103,26 +103,26 @@ void disparar_tiro(Mouse* mouse, Player* player, Tiro tiros[], TipoArma arma, Si
 
         Tiro* t = &tiros[i];
 
-        // origem exata no centro do player
-        float origem_x = player->x + player->size / 2.0f;
-        float origem_y = player->y + player->size / 2.0f;
+        // ângulo do centro da arma (mãos) até o mouse
+        float maos_x = 0.0f;
+        float maos_y = 0.0f;
+        obter_maos_player(player, &maos_x, &maos_y);
 
-        t->x = origem_x;
-        t->y = origem_y;
-
-        // direção exata até o mouse
-        float dx = mouse->x - origem_x;
-        float dy = mouse->y - origem_y;
+        float dx = mouse->x - maos_x;
+        float dy = mouse->y - maos_y;
+        float angulo = 0.0f;
 
         if (dx != 0.0f || dy != 0.0f) {
-            float angulo = atan2f(dy, dx);
-            t->vel_x = cosf(angulo) * 8.0f;
-            t->vel_y = sinf(angulo) * 8.0f;
+            angulo = atan2f(dy, dx);
         }
-        else {
-            t->vel_x = 0.0f;
-            t->vel_y = 0.0f;
-        }
+
+        // o tiro nasce na ponta do cano
+        float comprimento = comprimento_arma(player);
+        t->x = maos_x + cosf(angulo) * comprimento;
+        t->y = maos_y + sinf(angulo) * comprimento;
+
+        t->vel_x = cosf(angulo) * 8.0f;
+        t->vel_y = sinf(angulo) * 8.0f;
 
         t->formato = FORMATO_CIRCULO;
         t->cor_r = 255;
@@ -158,6 +158,12 @@ void disparar_tiro(Mouse* mouse, Player* player, Tiro tiros[], TipoArma arma, Si
         }
 
         t->ativo = true;
+
+        // dispara a animação da arma (5 frames)
+        player->arma_animando = true;
+        player->frame_arma = 0;
+        player->tempo_frame_arma = al_get_time();
+
         break;
     }
 }

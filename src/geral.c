@@ -9,13 +9,13 @@
 #include "geral.h"
 
 void desenhar_background(int width, int height) {
-    al_clear_to_color(al_map_rgb(0, 0, 0));
+    al_clear_to_color(al_map_rgb(25, 25, 25));
 
-    for (int x = width/4; x <= width; x += 20) {
-        al_draw_line(x, 0, x, height, al_map_rgb(50, 50, 50), 1);
+    for (int x = width / 4; x <= width; x += 20) {
+        al_draw_line(x, 0, x, height, al_map_rgb(70, 70, 76), 1);
     }
     for (int y = 0; y <= height; y += 20) {
-        al_draw_line(width / 4.0f, y, width, y, al_map_rgb(50, 50, 50), 1);
+        al_draw_line(width / 4.0f, y, width, y, al_map_rgb(70, 70, 76), 1);
     }
 }
 
