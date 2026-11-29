@@ -145,6 +145,7 @@ int main()
     if (!al_reserve_samples(16)) return 1;
     if (!carregar_sprites_inimigos() || !carregar_sprites_player()) return 1;
 
+    //som do tiro
     ALLEGRO_SAMPLE* som_tiro = al_load_sample("assets/sounds/som_tiro_lase.ogg");
 
     //musica do menu inicial
