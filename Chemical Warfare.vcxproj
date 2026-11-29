@@ -156,8 +156,9 @@
       <AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -186,9 +187,16 @@
     <ClInclude Include="include\reacoes.h" />
     <ClInclude Include="include\tiro.h" />
     <ClInclude Include="include\wave.h" />
+    <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="..\..\..\..\Downloads\font.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="recursos.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icone.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -93,6 +93,11 @@ int main()
         return 1;
     }
 
+    ALLEGRO_BITMAP* icone = al_load_bitmap("icone.ico"); // ou .ico
+    if (icone != NULL) {
+        al_set_display_icon(display, icone);
+    }
+
     al_set_window_title(display, "Chemical Warfare");
 
     // Escala exclusiva do MENU. O jogo continua usando sua área lógica 960x540.
@@ -864,6 +869,10 @@ int main()
                 }
             }
         }
+    }
+
+    if (icone != NULL) {
+        al_destroy_bitmap(icone);
     }
 
     //destroi as animações e malloc dos inimigos
