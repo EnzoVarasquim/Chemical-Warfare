@@ -143,9 +143,7 @@ int main()
     if (!al_install_audio()) return 1;
     if (!al_init_acodec_addon()) return 1;
     if (!al_reserve_samples(16)) return 1;
-    if (!carregar_sprites_inimigos()) {
-        printf("Aviso: nao achou assets/sprites/slime.png. Pasta atual: %s\n", al_get_current_directory());
-    }
+    if (!carregar_sprites_inimigos() || !carregar_sprites_player()) return 1;
 
     ALLEGRO_SAMPLE* som_tiro = al_load_sample("assets/sounds/som_tiro_lase.ogg");
 
@@ -493,6 +491,9 @@ int main()
                 atualizar_animacao_inimigo(&qtd_inimigos[i]);
             }
 
+            //anima o player :P
+            atualizar_animacao_player(&player, keyboard, mouse.x);
+
             if (!wave.vitoria) {
                 atualizar_player(&player, keyboard);
                 colisao_tela(&player, width, height);
@@ -663,7 +664,7 @@ int main()
 
                     desenhar_moedas_mortos(qtd_inimigos, total_inimigos, fonte_pequena);
 
-                    desenhar_player(player);
+                    desenhar_player(player, mouse.x, mouse.y);
 
                     // Ícone da arma ativa (preenchido com a cor da arma)
                     ALLEGRO_COLOR cor_preview;
@@ -854,8 +855,10 @@ int main()
         }
     }
 
+    //destroi as animações e malloc dos inimigos
     free(qtd_inimigos);
     destruir_sprites_inimigos();
+    destruir_sprites_player();
 
     // desliga os eventos e desinstala as bibliotecas quando fecha a tela
     al_destroy_sample(som_tiro);
