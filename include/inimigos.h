@@ -16,21 +16,36 @@ typedef enum {
     TIPO_ATIRADOR
 } TipoInimigo;
 
+typedef enum {
+    ANIM_MOVE,
+    ANIM_HIT,
+    ANIM_MORTE,
+    ANIM_FIM      
+} EstadoAnimacao;
+
 typedef struct {
     int x;
     int y;
     int size;
     int vel;
-    int vida;
+    float vida;
     bool vivo;
     bool coletado;
     TipoInimigo tipo;
     double tempo_ultimo_tiro;
     Elemento elemento;
+    int frame_atual;
+    double tempo_ultimo_frame;
+    EstadoAnimacao animacao;
 } Inimigo;
+
+bool carregar_sprites_inimigos(void);
+void destruir_sprites_inimigos(void);
+void atualizar_animacao_inimigo(Inimigo* inimigo);
 
 Inimigo init_inimigo(int x, int y, TipoInimigo tipo);
 void desenhar_inimigo(Inimigo inimigo);
+float dano_base_arma(Player* player, SistemaQuimico* sq);
 void colisao_tiro(Inimigo* inimigo, Tiro tiros[], SistemaQuimico* sq, Player* player);
 void seguir_player(Inimigo* inimigo, Player* player);
 void colisao_inimigos(Inimigo* inimigo1, Inimigo* inimigo2);

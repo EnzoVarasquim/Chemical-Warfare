@@ -90,7 +90,11 @@ void sistema_waves(Wave* wave, Inimigo** qtd_inimigos, int* total_inimigos, Play
             int centroX = width / 1.625;
             int centroY = height / 2;
 
-            (*qtd_inimigos)[0] = init_inimigo(centroX - 30, centroY - 30, TIPO_BOSS);
+            Inimigo boss = init_inimigo(0, 0, TIPO_BOSS);
+            boss.x = centroX - boss.size / 2;
+            boss.y = centroY - boss.size / 2;
+
+            (*qtd_inimigos)[0] = boss;
         }
         //Waves normais
         else {
@@ -113,8 +117,8 @@ void sistema_waves(Wave* wave, Inimigo** qtd_inimigos, int* total_inimigos, Play
                 float distancia = 0.0f;
 
                 do {
-                    posX = (width / 4 + 20) + (rand() % (width - width / 4 - 2 * 20 + 1));
-                    posY = 20 + (rand() % (height - 2 * 20 + 1));
+                    posX = (width / 4 + 40) + (rand() % (width - width / 4 - 2 * 40 + 1));
+                    posY = 40 + (rand() % (height - 2 * 40 + 1));
 
                     float diffX = posX - player->x;
                     float diffY = posY - player->y;

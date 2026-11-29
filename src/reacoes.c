@@ -53,25 +53,25 @@ void atualizar_aparencia_arma(SistemaQuimico* sq) {
 
     case ARMA_ACIDA:
         sq->formato_ativo = FORMATO_TRIANGULO;
-        sq->cor_r = 80;
+        sq->cor_r = 0;
         sq->cor_g = 255;
-        sq->cor_b = 80;
+        sq->cor_b = 0;
         sq->tamanho_ativo = 5;
         break;
 
     case ARMA_BASICA:
         sq->formato_ativo = FORMATO_QUADRADO;
-        sq->cor_r = 80;
-        sq->cor_g = 180;
+        sq->cor_r = 255;
+        sq->cor_g = 0;
         sq->cor_b = 255;
         sq->tamanho_ativo = 7;
         break;
 
     case ARMA_METALICA:
         sq->formato_ativo = FORMATO_CIRCULO;
-        sq->cor_r = 190;
-        sq->cor_g = 190;
-        sq->cor_b = 210;
+        sq->cor_r = 180;
+        sq->cor_g = 185;
+        sq->cor_b = 200;
         sq->tamanho_ativo = 3;
         break;
     }
@@ -116,15 +116,16 @@ bool selecionar_arma(SistemaQuimico* sq, TipoArma arma) {
 typedef struct {
     const char* formula;
     int req[NUM_ELEMENTOS];   // ordem: H, Cl, Na, O, S, C
+    Elemento ordem[3];        // ordem em que os elementos aparecem na fórmula
 } Receita;
 
 static const Receita receitas[NUM_RECEITAS] = {
-    { "HCl",  { 1, 1, 0, 0, 0, 0 } },
-    { "NaOH", { 1, 0, 1, 1, 0, 0 } },
-    { "NaCl", { 0, 1, 1, 0, 0, 0 } },
-    { "H2O",  { 2, 0, 0, 1, 0, 0 } },
-    { "CO2",  { 0, 0, 0, 2, 0, 1 } },
-    { "SO2",  { 0, 0, 0, 2, 1, 0 } }
+    { "HCl",{ 1, 1, 0, 0, 0, 0 },{ ELEM_H,  ELEM_CL, ELEM_NENHUM } },
+    { "NaOH",{ 1, 0, 1, 1, 0, 0 },{ ELEM_NA, ELEM_O,  ELEM_H } },
+    { "NaCl",{ 0, 1, 1, 0, 0, 0 },{ ELEM_NA, ELEM_CL, ELEM_NENHUM } },
+    { "H2O",{ 2, 0, 0, 1, 0, 0 },{ ELEM_H,  ELEM_O,  ELEM_NENHUM } },
+    { "CO2",{ 0, 0, 0, 2, 0, 1 },{ ELEM_C,  ELEM_O,  ELEM_NENHUM } },
+    { "SO2",{ 0, 0, 0, 2, 1, 0 },{ ELEM_S,  ELEM_O,  ELEM_NENHUM } }
 };
 
 const char* simbolo_elemento(Elemento e) {
@@ -194,75 +195,100 @@ void checar_reacoes(SistemaQuimico* sq, Player* player) {
     }
     else if (pode_fazer(sq, REC_H2O)) {
         consumir(sq, REC_H2O);
-        player->vida += 1;
+        if (player->vida < 15) player->vida += 1;
         player->score += 150;
     }
     else if (pode_fazer(sq, REC_CO2)) {
         consumir(sq, REC_CO2);
-        player->dano += 1;
+        melhorar_dano(player, 0.25f);
         player->score += 150;
     }
     else if (pode_fazer(sq, REC_SO2)) {
         consumir(sq, REC_SO2);
-        player->vel += 1;
+        if (player->vel < 8) player->vel += 1;
         player->score += 150;
     }
 }
 
 void desenhar_progresso_receitas(SistemaQuimico* sq, ALLEGRO_FONT* fonte, int x, int y) {
     ALLEGRO_COLOR verde = al_map_rgb(80, 255, 80);
-    ALLEGRO_COLOR cinza = al_map_rgb(200, 200, 200);
+    ALLEGRO_COLOR cinza = al_map_rgb(170, 170, 170);
+
+    // efeito e cor de cada receita (mesma ordem da tabela receitas[])
+    const char* efeitos[NUM_RECEITAS] = {
+        "Arma Acida",
+        "Arma Basica",
+        "Arma Metalica",
+        "+1 vida",
+        "+0.25 dano quimico",
+        "+1 velocidade"
+    };
+
+    ALLEGRO_COLOR cores[NUM_RECEITAS] = {
+        al_map_rgb(0, 255, 0),
+        al_map_rgb(255, 0, 255),
+        al_map_rgb(180, 185, 200),
+        al_map_rgb(255, 235, 120),
+        al_map_rgb(255, 235, 120),
+        al_map_rgb(255, 235, 120)
+    };
 
     for (int r = 0; r < NUM_RECEITAS; r++) {
-        int pos_y = y + r * 16;
-        int coluna = 0;
-        bool completa = true;
+        int pos_y = y + r * 30;
 
-        // 1) descobre se a receita já está completa
-        for (int e = 0; e < NUM_ELEMENTOS; e++) {
-            if (*ptr_elemento(sq, e) < receitas[r].req[e]) {
-                completa = false;
-            }
-        }
+        // linha 1: fórmula e o que ela faz
+        al_draw_textf(fonte, cores[r], x, pos_y, ALLEGRO_ALIGN_LEFT, "%s -> %s", receitas[r].formula, efeitos[r]);
 
-        ALLEGRO_COLOR cor = cinza;
-        if (completa == true) {
-            cor = verde;
-        }
+        // linha 2: elementos na ordem da fórmula (verde = já tem suficiente)
+        for (int k = 0; k < 3; k++) {
+            Elemento elemento = receitas[r].ordem[k];
 
-        // 2) escreve a fórmula
-        al_draw_textf(fonte, cor, x, pos_y, ALLEGRO_ALIGN_LEFT, "%s:", receitas[r].formula);
-
-        // 3) escreve cada elemento da receita, um por coluna
-        for (int e = 0; e < NUM_ELEMENTOS; e++) {
-            int precisa = receitas[r].req[e];
-            if (precisa == 0) {
-                continue;
+            if (elemento == ELEM_NENHUM) {
+                break;
             }
 
-            int tem = *ptr_elemento(sq, e);
+            int precisa = receitas[r].req[elemento];
+            int tem = *ptr_elemento(sq, elemento);
+
+            ALLEGRO_COLOR cor = cinza;
+            if (tem >= precisa) {
+                cor = verde;
+            }
+
             if (tem > precisa) {
                 tem = precisa;
             }
 
-            int pos_x = x + 42 + coluna * 56;
+            int pos_x = x + 8 + k * 62;
 
-            if (coluna > 0) {
-                al_draw_text(fonte, cor, pos_x - 9, pos_y, ALLEGRO_ALIGN_LEFT, "|");
+            if (k > 0) {
+                al_draw_text(fonte, cinza, pos_x - 12, pos_y + 14, ALLEGRO_ALIGN_LEFT, "+");
             }
 
-            al_draw_textf(fonte, cor, pos_x, pos_y, ALLEGRO_ALIGN_LEFT, "%s %d/%d", simbolo_elemento((Elemento)e), tem, precisa);
-            coluna++;
+            al_draw_textf(fonte, cor, pos_x, pos_y + 14, ALLEGRO_ALIGN_LEFT, "%s %d/%d", simbolo_elemento(elemento), tem, precisa);
         }
     }
 }
 
 //dados de cada item da loja
 static const ItemLab pool_fixo[3] = {
-    {0, "Neutralizacao (Cura)", "HCl + NaOH -> NaCl + H2O", 10, 0},
-    {1, "Sintese HCl (Dano+)", "H2 + Cl2 -> 2 HCl", 15, 0},
-    {2, "Oxidacao Fe (Vel+)", "4Fe + 3O2 -> 2Fe2O3", 12, 0}
+    { 0, "Neutralizacao (Cura)", "HCl + NaOH -> NaCl + H2O", 10, 0 },
+    { 1, "Catalisador (Dano Quim.)", "Armas quimicas +0.25", 15, 0 },
+    { 2, "Oxidacao Fe (Vel+)", "4Fe + 3O2 -> 2Fe2O3", 12, 0 }
 };
+
+//quantas vezes cada item pode ser comprado (cura, dano, velocidade)
+static const int limite_compras[3] = { 5, 6, 3 };
+
+// usado pela HUD para mostrar "comprados/limite"
+int limite_compras_item(int id) {
+    return limite_compras[id];
+}
+
+//o preço sobe 5 RP a cada compra do mesmo item
+static int preco_item(ItemLab* item) {
+    return item->valor + item->contador_compra * 5;
+}
 
 void init_itens_lab(ItemLab* item) {
     if (item == NULL) return;
@@ -293,9 +319,16 @@ void desenhar_itens_lab(SistemaQuimico* sq, ItemLab* item, ALLEGRO_FONT* fonte) 
         al_draw_text(fonte, al_map_rgb(255, 255, 255), posX + (tamanho_caixa / 2.0f), posY - 45, ALLEGRO_ALIGN_CENTER, item[i].nome);
         al_draw_text(fonte, al_map_rgb(200, 200, 200), posX + (tamanho_caixa / 2.0f), posY - 20, ALLEGRO_ALIGN_CENTER, item[i].desc);
 
-        //preço dos itens (muda para vermelho se o player não tiver rp suficiente)
-        ALLEGRO_COLOR cor_preco = (sq->research_point >= item[i].valor) ? al_map_rgb(255, 255, 50) : al_map_rgb(255, 50, 50);
-        al_draw_textf(fonte, cor_preco, posX + (tamanho_caixa / 2.0f), posY + tamanho_caixa + 10, ALLEGRO_ALIGN_CENTER, "%d RP", item[i].valor);
+        //item no limite de compras
+        if (item[i].contador_compra >= limite_compras[item[i].ID_item]) {
+            al_draw_text(fonte, al_map_rgb(150, 150, 150), posX + (tamanho_caixa / 2.0f), posY + tamanho_caixa + 10, ALLEGRO_ALIGN_CENTER, "ESGOTADO");
+        }
+        else {
+            //preço atual (vermelho se o player não tiver rp suficiente)
+            int preco = preco_item(&item[i]);
+            ALLEGRO_COLOR cor_preco = (sq->research_point >= preco) ? al_map_rgb(255, 255, 50) : al_map_rgb(255, 50, 50);
+            al_draw_textf(fonte, cor_preco, posX + (tamanho_caixa / 2.0f), posY + tamanho_caixa + 10, ALLEGRO_ALIGN_CENTER, "%d RP", preco);
+        }
     }
 }
 
@@ -327,9 +360,8 @@ int verificar_colisao_loja(Player* player, int* item_posX, int* item_posY, int t
 void computar_compra_item(SistemaQuimico* sq, Player* player, ItemLab* itens, int width, int height) {
     if (sq == NULL || player == NULL || itens == NULL || !player->vivo) return;
 
-    //define as posições idênticas as usadas na função 'desenhar_itens_lab'
-    int item_posX[3];
-    int item_posY[3];
+    int item_posX[3] = { 0, 0, 0 };
+    int item_posY[3] = { 0, 0, 0 };
     int tamanho_caixa = 60;
 
     for (int i = 0; i < 3; i++) {
@@ -340,32 +372,30 @@ void computar_compra_item(SistemaQuimico* sq, Player* player, ItemLab* itens, in
     //verifica se o player está colidindo com algum item agora
     int index_item = verificar_colisao_loja(player, item_posX, item_posY, tamanho_caixa);
 
-    // Se houver colisão (index_item válido)
     if (index_item != -1) {
-        //verifica se o jogador tem pontinhos suficiente
-        if (sq->research_point >= itens[index_item].valor) {
+        int preco = preco_item(&itens[index_item]);
+        bool esgotado = itens[index_item].contador_compra >= limite_compras[itens[index_item].ID_item];
 
-            //reduz o custo do item do saldo do player
-            sq->research_point -= itens[index_item].valor;
-
+        if (esgotado == false && sq->research_point >= preco) {
+            sq->research_point -= preco;
             itens[index_item].contador_compra++;
 
             //aplica o efeito no player baseado no ID do item comprado
             switch (itens[index_item].ID_item) {
             case 0: // Neutralizacao (Cura)
-                player->vida += 1; 
+                player->vida += 1;
                 break;
 
-            case 1: // Sintese HCl (Dano+)
-                player->dano += 1;
+            case 1: // Catalisador (Dano das armas químicas)
+                melhorar_dano(player, 0.25f);
                 break;
 
             case 2: // Oxidacao Fe (Vel+)
-                player->vel += 1; 
+                if (player->vel < 8) player->vel += 1;
                 break;
             }
 
-            //move o player para baixo  para não bugar
+            //move o player para baixo para não comprar de novo sem querer
             player->x = width / 1.6f - 10;
             player->y = height - 110;
         }

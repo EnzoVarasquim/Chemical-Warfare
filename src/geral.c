@@ -19,19 +19,15 @@ void desenhar_background(int width, int height) {
     }
 }
 
-void desenhar_icones_quimica(int width, int height) {
-    al_draw_line(0, 330, width / 4.0f - 1, 330, al_map_rgb(50, 50, 50), 1);
-}
-
 void desenhar_barra_lateral(int width, int height) {
     al_draw_filled_rectangle(0, 0, width / 4.0f, height, al_map_rgb(10, 10, 10));
     al_draw_line(width / 4.0f - 1, 0, width / 4.0f - 1, height, al_map_rgb(50, 50, 50), 1);
 
     al_draw_line(0, 80, width / 4.0f - 1, 80, al_map_rgb(50, 50, 50), 1);
     al_draw_line(0, 115, width / 4.0f - 1, 115, al_map_rgb(50, 50, 50), 1);
-    al_draw_line(0, 190, width / 4.0f - 1, 190, al_map_rgb(50, 50, 50), 1);
+    al_draw_line(0, 170, width / 4.0f - 1, 170, al_map_rgb(50, 50, 50), 1);
 
-    desenhar_icones_quimica(width, height);
+    al_draw_line(0, 380, width / 4.0f - 1, 380, al_map_rgb(50, 50, 50), 1);
 
     al_draw_line(0, 460, width / 4.0f - 1, 460, al_map_rgb(50, 50, 50), 1);
 }
@@ -97,9 +93,9 @@ void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGR
         "HCl = H + Cl  ->  Arma Ácida (tecla 2)",
         "NaOH = Na + O + H  ->  Arma Básica (tecla 3)",
         "NaCl = Na + Cl  ->  Arma Metálica (tecla 4)",
-        "H2O = 2H + O  ->  +1 vida",
-        "CO2 = C + 2O  ->  +1 dano",
-        "SO2 = S + 2O  ->  +1 velocidade"
+        "H2O = 2H + O  ->  +1 vida (max 15)",
+        "CO2 = C + 2O  ->  +0.25 dano quimico",
+        "SO2 = S + 2O  ->  +1 velocidade (max 8)"
     };
     for (int i = 0; i < 6; i++) {
         al_draw_text(fonte_txt, branco, dir, 80 + i * 20, ALLEGRO_ALIGN_LEFT, receitas_txt[i]);
@@ -146,7 +142,9 @@ void desenhar_tutorial(int width, int height, ALLEGRO_FONT* fonte_titulo, ALLEGR
     }
 
     al_draw_text(fonte_txt, branco, dir, 394, ALLEGRO_ALIGN_LEFT, "2x = dano dobrado | 0 = imune | 1x = normal");
-    al_draw_text(fonte_txt, branco, dir, 410, ALLEGRO_ALIGN_LEFT, "Atirador e Boss recebem dano normal de todas.");
+    al_draw_text(fonte_txt, branco, dir, 410, ALLEGRO_ALIGN_LEFT, "Atirador: dano normal de todas as armas.");
+    al_draw_text(fonte_txt, amarelo, dir, 426, ALLEGRO_ALIGN_LEFT, "Boss (raio): Metalica causa 2x (o sal conduz a corrente).");
+    al_draw_text(fonte_txt, amarelo, dir, 442, ALLEGRO_ALIGN_LEFT, "Com as 3 armas, o Tiro Padrao so causa 0.25 de dano.");
 
     al_draw_text(fonte_sub, amarelo, width / 2.0f, height - 30, ALLEGRO_ALIGN_CENTER, "Pressione ESC ou ENTER para voltar");
 }
@@ -157,7 +155,7 @@ void reset(Player* player, Inimigo qtd_inimigos[], int total_inimigos, Tiro tiro
     player->combo = 1;
 
     for (int i = 0; i < total_inimigos; i++) {
-        int tamanho_inimigo = 20;
+        int tamanho_inimigo = 40;
         int posX, posY;
         float distancia;
 

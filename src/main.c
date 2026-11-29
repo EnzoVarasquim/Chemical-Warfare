@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
+#include <allegro5/allegro_image.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
 #include <allegro5/keyboard.h>
@@ -28,6 +29,7 @@ int main()
     al_install_keyboard();
     al_install_mouse();
     al_init_primitives_addon();
+    al_init_image_addon();
     al_init_font_addon();
     al_init_ttf_addon();
 
@@ -141,6 +143,9 @@ int main()
     if (!al_install_audio()) return 1;
     if (!al_init_acodec_addon()) return 1;
     if (!al_reserve_samples(16)) return 1;
+    if (!carregar_sprites_inimigos()) {
+        printf("Aviso: nao achou assets/sprites/slime.png. Pasta atual: %s\n", al_get_current_directory());
+    }
 
     ALLEGRO_SAMPLE* som_tiro = al_load_sample("assets/sounds/som_tiro_lase.ogg");
 
@@ -401,6 +406,7 @@ int main()
                     al_set_audio_stream_playing(musica_menu, true);
                 }
                 // Saída do Laboratório
+                                // Saída do Laboratório
                 else if (wave.laboratorio && wave.andamento) {
                     wave.laboratorio = false;
                     wave.combates_vencidos = 0;
@@ -412,6 +418,15 @@ int main()
                     if (temp != NULL) {
                         qtd_inimigos = temp;
                         total_inimigos = novo_total;
+
+                        // a memória nova do realloc vem com lixo:
+                        // deixa todos "mortos e sem moeda" até o sistema_waves recriar os inimigos
+                        for (int i = 0; i < total_inimigos; i++) {
+                            qtd_inimigos[i].vivo = false;
+                            qtd_inimigos[i].vida = -99;
+                            qtd_inimigos[i].animacao = ANIM_FIM;
+                            qtd_inimigos[i].frame_atual = 0;
+                        }
                     }
                 }
             }
@@ -471,6 +486,11 @@ int main()
             // Esconde a mensagem de arma bloqueada depois de 3 segundos
             if (sq.mensagem_arma_bloqueada && al_get_time() - tempo_mensagem_bloqueada >= 3.0) {
                 sq.mensagem_arma_bloqueada = false;
+            }
+
+            // Anima todos os inimigos (inclusive os que estão morrendo)
+            for (int i = 0; i < total_inimigos; i++) {
+                atualizar_animacao_inimigo(&qtd_inimigos[i]);
             }
 
             if (!wave.vitoria) {
@@ -627,9 +647,10 @@ int main()
                     desenhar_tiros(tiros_atirador);
 
                     for (int i = 0; i < total_inimigos; i++) {
+                        desenhar_inimigo(qtd_inimigos[i]);
+
                         if (qtd_inimigos[i].vivo) {
-                            desenhar_inimigo(qtd_inimigos[i]);
-                            al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), qtd_inimigos[i].x - 3, qtd_inimigos[i].y - 15, ALLEGRO_ALIGN_LEFT, "%d HP", qtd_inimigos[i].vida);
+                            al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), qtd_inimigos[i].x - 3, qtd_inimigos[i].y - 15, ALLEGRO_ALIGN_LEFT, "%.1f HP", qtd_inimigos[i].vida);
                         }
                     }
 
@@ -644,7 +665,7 @@ int main()
 
                     desenhar_player(player);
 
-                    // Ícone da arma ativa
+                    // Ícone da arma ativa (preenchido com a cor da arma)
                     ALLEGRO_COLOR cor_preview;
                     switch (sq.arma_ativa) {
                     case TIRO_PADRAO:
@@ -653,26 +674,38 @@ int main()
                         break;
 
                     case ARMA_ACIDA:
-                        cor_preview = al_map_rgba(80, 255, 80, 35);
+                        cor_preview = al_map_rgba(0, 255, 0, 60);
                         al_draw_filled_triangle(91, 484, 74, 516, 108, 516, cor_preview);
                         break;
 
                     case ARMA_BASICA:
-                        cor_preview = al_map_rgba(80, 180, 255, 35);
+                        cor_preview = al_map_rgba(255, 0, 255, 60);
                         al_draw_filled_rectangle(138, 486, 166, 514, cor_preview);
                         break;
 
                     case ARMA_METALICA:
-                        cor_preview = al_map_rgba(180, 70, 255, 35);
+                        cor_preview = al_map_rgba(180, 185, 200, 60);
                         al_draw_filled_circle(207, 500, 11, cor_preview);
                         break;
                     }
 
-                    // Ícone das armas desativadas
+                    // Contorno: cor da arma se desbloqueada, cinza se bloqueada
+                    ALLEGRO_COLOR cinza_bloqueado = al_map_rgba(220, 220, 220, 35);
+                    ALLEGRO_COLOR borda_acida = sq.acida_desbloqueada ? al_map_rgb(0, 255, 0) : cinza_bloqueado;
+                    ALLEGRO_COLOR borda_basica = sq.basica_desbloqueada ? al_map_rgb(255, 0, 255) : cinza_bloqueado;
+                    ALLEGRO_COLOR borda_metalica = sq.metalica_desbloqueada ? al_map_rgb(180, 185, 200) : cinza_bloqueado;
+
                     al_draw_circle(29, 500, 15, al_map_rgba(220, 220, 220, 35), 1);
-                    al_draw_triangle(91, 484, 74, 516, 108, 516, al_map_rgba(220, 220, 220, 35), 1);
-                    al_draw_rectangle(138, 486, 166, 514, al_map_rgba(220, 220, 220, 35), 1);
-                    al_draw_circle(207, 500, 11, al_map_rgba(220, 220, 220, 35), 1);
+                    al_draw_triangle(91, 484, 74, 516, 108, 516, borda_acida, 1);
+                    al_draw_rectangle(138, 486, 166, 514, borda_basica, 1);
+                    al_draw_circle(207, 500, 11, borda_metalica, 1);
+
+                    // Número da tecla de cada arma (colorido se desbloqueada, cinza se esta bloqueada)
+                    ALLEGRO_COLOR texto_bloqueado = al_map_rgb(90, 90, 90);
+                    al_draw_text(fonte_pequena, al_map_rgb(220, 220, 220), 29, 464, ALLEGRO_ALIGN_CENTER, "1");
+                    al_draw_text(fonte_pequena, sq.acida_desbloqueada ? al_map_rgb(0, 255, 0) : texto_bloqueado, 91, 464, ALLEGRO_ALIGN_CENTER, "2");
+                    al_draw_text(fonte_pequena, sq.basica_desbloqueada ? al_map_rgb(255, 0, 255) : texto_bloqueado, 152, 464, ALLEGRO_ALIGN_CENTER, "3");
+                    al_draw_text(fonte_pequena, sq.metalica_desbloqueada ? al_map_rgb(180, 185, 200) : texto_bloqueado, 207, 464, ALLEGRO_ALIGN_CENTER, "4");
 
                     desenhar_mira(&mouse);
 
@@ -698,32 +731,39 @@ int main()
                     }
 
                     al_draw_textf(fonte_media_2, al_map_rgb(255, 255, 255), 20, 45, ALLEGRO_ALIGN_LEFT, "Arma atual: %s", nome_arma);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 20, 63, ALLEGRO_ALIGN_LEFT, "Dano: %.2f", dano_base_arma(&player, &sq));
                     al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 84, ALLEGRO_ALIGN_LEFT, "Research points: %d", sq.research_point);
                     al_draw_textf(fonte_pequena, al_map_rgb(255, 235, 120), 25, 99, ALLEGRO_ALIGN_LEFT, "Score: %d  Combo: x%d", player.score, player.combo);
 
-                    // UI de Elementos Químicos
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 125, ALLEGRO_ALIGN_LEFT, "H: %d", sq.qtd_H);
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 145, ALLEGRO_ALIGN_LEFT, "Cl: %d", sq.qtd_Cl);
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 165, ALLEGRO_ALIGN_LEFT, "Na: %d", sq.qtd_Na);
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 120, 125, ALLEGRO_ALIGN_LEFT, "O: %d", sq.qtd_O);
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 120, 145, ALLEGRO_ALIGN_LEFT, "S: %d", sq.qtd_S);
-                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 120, 165, ALLEGRO_ALIGN_LEFT, "C: %d", sq.qtd_C);
+                    // UI de Elementos Químicos (inventário)
+                    al_draw_text(fonte_pequena, al_map_rgb(140, 140, 140), 25, 120, ALLEGRO_ALIGN_LEFT, "Elementos coletados");
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 136, ALLEGRO_ALIGN_LEFT, "H: %d", sq.qtd_H);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 95, 136, ALLEGRO_ALIGN_LEFT, "Cl: %d", sq.qtd_Cl);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 165, 136, ALLEGRO_ALIGN_LEFT, "Na: %d", sq.qtd_Na);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, 152, ALLEGRO_ALIGN_LEFT, "O: %d", sq.qtd_O);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 95, 152, ALLEGRO_ALIGN_LEFT, "S: %d", sq.qtd_S);
+                    al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 165, 152, ALLEGRO_ALIGN_LEFT, "C: %d", sq.qtd_C);
 
-                    // Progresso das receitas
-                    al_draw_text(fonte_media_2, al_map_rgb(255, 255, 255), 25, 196, ALLEGRO_ALIGN_LEFT, "Receitas");
-                    desenhar_progresso_receitas(&sq, fonte_pequena, 25, 218);
+                    // Progresso das receitas (cada receita ocupa 2 linhas)
+                    al_draw_text(fonte_media_2, al_map_rgb(255, 255, 255), 25, 174, ALLEGRO_ALIGN_LEFT, "Receitas");
+                    desenhar_progresso_receitas(&sq, fonte_pequena, 25, 194);
 
-                    // UI das reações do laboratório
-                    al_draw_text(fonte_media_2, al_map_rgb(255, 255, 255), 25, 338, ALLEGRO_ALIGN_LEFT, "Reações adquiridas");
+                    // UI das melhorias compradas no laboratório
+                    al_draw_text(fonte_media_2, al_map_rgb(255, 255, 255), 25, 385, ALLEGRO_ALIGN_LEFT, "Melhorias (loja)");
 
-                    int linha_atual = 0;
+                    const char* nomes_melhorias[3] = { "Cura", "Dano quimico", "Velocidade" };
+
                     for (int i = 0; i < 3; i++) {
-                        if (itens_lab[i].contador_compra > 0) {
-                            int posY = 362 + (linha_atual * 20);
+                        int comprados = itens_lab[i].contador_compra;
+                        int limite = limite_compras_item(itens_lab[i].ID_item);
 
-                            al_draw_textf(fonte_pequena, al_map_rgb(255, 255, 255), 25, posY, ALLEGRO_ALIGN_LEFT, "* %s (x%d)", itens_lab[i].nome, itens_lab[i].contador_compra);
-                            linha_atual++;
+                        // cinza = ainda não comprou, amarelo = já tem
+                        ALLEGRO_COLOR cor_melhoria = al_map_rgb(120, 120, 120);
+                        if (comprados > 0) {
+                            cor_melhoria = al_map_rgb(255, 235, 120);
                         }
+
+                        al_draw_textf(fonte_pequena, cor_melhoria, 25, 407 + i * 15, ALLEGRO_ALIGN_LEFT, "%s: %d/%d", nomes_melhorias[i], comprados, limite);
                     }
 
                     // Pop-up de arma desbloqueada (3 segundos, sem pausar o jogo)
@@ -738,17 +778,17 @@ int main()
                         case ARMA_ACIDA:
                             titulo_popup = "Arma Acida Desbloqueada - HCl";
                             dica_popup = "Pressione 2 para equipar";
-                            cor_popup = al_map_rgb(80, 255, 80);
+                            cor_popup = al_map_rgb(0, 255, 0);
                             break;
                         case ARMA_BASICA:
                             titulo_popup = "Arma Basica Desbloqueada - NaOH";
                             dica_popup = "Pressione 3 para equipar";
-                            cor_popup = al_map_rgb(80, 180, 255);
+                            cor_popup = al_map_rgb(255, 0, 255);
                             break;
                         case ARMA_METALICA:
                             titulo_popup = "Arma Metalica Desbloqueada - NaCl";
                             dica_popup = "Pressione 4 para equipar";
-                            cor_popup = al_map_rgb(180, 70, 255);
+                            cor_popup = al_map_rgb(180, 185, 200);
                             break;
                         default:
                             break;
@@ -815,6 +855,7 @@ int main()
     }
 
     free(qtd_inimigos);
+    destruir_sprites_inimigos();
 
     // desliga os eventos e desinstala as bibliotecas quando fecha a tela
     al_destroy_sample(som_tiro);
